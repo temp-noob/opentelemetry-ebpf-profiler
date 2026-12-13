@@ -154,6 +154,7 @@
       "lwp": 114548,
       "frames": [
         "runtime.futex+0 in runtime/sys_linux_arm64.s:665",
+        "runtime.futexsleep+0 in runtime/os_linux.go:74",
         "runtime.notesleep+0 in runtime/lock_futex.go:48",
         "runtime.stopm+0 in runtime/proc.go:1968",
         "runtime.findRunnable+0 in runtime/proc.go:3400",
@@ -166,6 +167,7 @@
       "lwp": 114549,
       "frames": [
         "runtime.futex+0 in runtime/sys_linux_arm64.s:665",
+        "runtime.futexsleep+0 in runtime/os_linux.go:74",
         "runtime.notesleep+0 in runtime/lock_futex.go:48",
         "runtime.stopm+0 in runtime/proc.go:1968",
         "runtime.findRunnable+0 in runtime/proc.go:3400",
@@ -178,6 +180,7 @@
       "lwp": 114550,
       "frames": [
         "runtime.futex+0 in runtime/sys_linux_arm64.s:665",
+        "runtime.futexsleep+0 in runtime/os_linux.go:74",
         "runtime.notesleep+0 in runtime/lock_futex.go:48",
         "runtime.stopm+0 in runtime/proc.go:1968",
         "runtime.startlockedm+0 in runtime/proc.go:3292",

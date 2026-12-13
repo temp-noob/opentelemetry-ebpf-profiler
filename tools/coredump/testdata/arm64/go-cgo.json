@@ -24,6 +24,7 @@
       "lwp": 137942,
       "frames": [
         "runtime.futex+0 in /usr/local/go/src/runtime/sys_linux_arm64.s:651",
+        "runtime.futexsleep+0 in /usr/local/go/src/runtime/os_linux.go:77",
         "runtime.notesleep+0 in /usr/local/go/src/runtime/lock_futex.go:48",
         "runtime.templateThread+0 in /usr/local/go/src/runtime/lock_spinbit.go:152",
         "runtime.mstart1+0 in /usr/local/go/src/runtime/proc.go:1931",
@@ -35,6 +36,7 @@
       "lwp": 137941,
       "frames": [
         "runtime.futex+0 in /usr/local/go/src/runtime/sys_linux_arm64.s:651",
+        "runtime.futexsleep+0 in /usr/local/go/src/runtime/os_linux.go:77",
         "runtime.notesleep+0 in /usr/local/go/src/runtime/lock_futex.go:48",
         "runtime.stopm+0 in /usr/local/go/src/runtime/proc.go:1961",
         "runtime.findRunnable+0 in /usr/local/go/src/runtime/proc.go:3374",
@@ -47,6 +49,7 @@
       "lwp": 137940,
       "frames": [
         "runtime.futex+0 in /usr/local/go/src/runtime/sys_linux_arm64.s:651",
+        "runtime.futexsleep+0 in /usr/local/go/src/runtime/os_linux.go:77",
         "runtime.notesleep+0 in /usr/local/go/src/runtime/lock_futex.go:48",
         "runtime.stopm+0 in /usr/local/go/src/runtime/proc.go:1961",
         "runtime.findRunnable+0 in /usr/local/go/src/runtime/proc.go:3374",
@@ -59,6 +62,7 @@
       "lwp": 137939,
       "frames": [
         "runtime.futex+0 in /usr/local/go/src/runtime/sys_linux_arm64.s:651",
+        "runtime.futexsleep+0 in /usr/local/go/src/runtime/os_linux.go:77",
         "runtime.notesleep+0 in /usr/local/go/src/runtime/lock_futex.go:48",
         "runtime.stopm+0 in /usr/local/go/src/runtime/proc.go:1961",
         "runtime.startlockedm+0 in /usr/local/go/src/runtime/proc.go:3283",
@@ -71,6 +75,7 @@
       "lwp": 137938,
       "frames": [
         "runtime.futex+0 in /usr/local/go/src/runtime/sys_linux_arm64.s:651",
+        "runtime.futexsleep+0 in /usr/local/go/src/runtime/os_linux.go:83",
         "runtime.notetsleep_internal+0 in /usr/local/go/src/runtime/lock_futex.go:90",
         "runtime.notetsleep+0 in /usr/local/go/src/runtime/lock_futex.go:112",
         "runtime.sysmon+0 in /usr/local/go/src/runtime/proc.go:6270",
