@@ -853,6 +853,24 @@ func resolveFunctionUnwindInfo(r libpf.ViewAtReader, g *Gopclntab, arch elf.Mach
 	return functionInfo, err
 }
 
+// isFrameless reports whether fun's SP delta is zero at every PC, that is
+// whether it never allocates a frame.
+func (g *Gopclntab) isFrameless(fun *pclntabFunc) bool {
+	if fun.pcspOff == 0 {
+		return false
+	}
+	p, err := g.getPcval(fun.pcspOff, 0)
+	if err != nil {
+		return false
+	}
+	for ok := true; ok; ok = p.step() {
+		if p.val != 0 {
+			return false
+		}
+	}
+	return true
+}
+
 // Parse Golang .gopclntab spdelta tables and try to produce minified intervals
 // by using large frame pointer ranges when possible
 func (ee *elfExtractor) parseGoPclntab() error {
@@ -952,7 +970,23 @@ func (ee *elfExtractor) parseGoPclntab() error {
 
 		if fileStrategy == strategyFramePointer {
 			// Use stack frame-pointer delta
-			bb.Deltas.Add(0, sdtypes.UnwindInfoFramePointer)
+			info := sdtypes.UnwindInfoFramePointer
+			if g.isFrameless(fun) {
+				// A function that never moves SP (a leaf without locals, or
+				// NOFRAME assembly such as runtime.memequal) never saves its
+				// return address in a frame record or sets FP. FP still points
+				// to its caller's frame record, so a frame pointer unwind would
+				// return to the caller's caller.
+				switch arch {
+				case elf.EM_AARCH64:
+					// The return address is in LR.
+					info = sdtypes.UnwindInfoLR
+				case elf.EM_X86_64:
+					// The return address is on top of the stack.
+					info = sdtypes.UnwindInfo{BaseReg: support.UnwindRegSp, Param: 8}
+				}
+			}
+			bb.Deltas.Add(0, info)
 			ee.intervals.Add(bb)
 			continue
 		}

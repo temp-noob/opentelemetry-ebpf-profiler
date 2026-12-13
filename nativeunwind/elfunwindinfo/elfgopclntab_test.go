@@ -12,6 +12,7 @@ import (
 	"go.opentelemetry.io/ebpf-profiler/libpf"
 	"go.opentelemetry.io/ebpf-profiler/libpf/pfelf"
 	sdtypes "go.opentelemetry.io/ebpf-profiler/nativeunwind/stackdeltatypes"
+	"go.opentelemetry.io/ebpf-profiler/support"
 	"go.opentelemetry.io/ebpf-profiler/testsupport"
 
 	"github.com/stretchr/testify/assert"
@@ -130,6 +131,53 @@ func TestParseGoPclntab(t *testing.T) {
 			err = ee.parseGoPclntab()
 			require.NoError(t, err)
 			assert.NotEmpty(t, ee.intervals.Blocks)
+		})
+	}
+}
+
+// TestGoFramelessFunctions verifies that functions which never allocate a frame
+// are not unwound by frame pointer: FP still points to their caller's frame
+// record there, so doing that would skip the caller.
+func TestGoFramelessFunctions(t *testing.T) {
+	spPlus8 := sdtypes.UnwindInfo{BaseReg: support.UnwindRegSp, Param: 8}
+
+	for _, test := range []struct {
+		elfFile   string
+		frameless sdtypes.UnwindInfo
+	}{
+		{"testdata/helloworld", spPlus8},
+		{"testdata/helloworld.arm64", sdtypes.UnwindInfoLR},
+	} {
+		t.Run(test.elfFile, func(t *testing.T) {
+			testsupport.RequireGeneratedTestFile(t, test.elfFile)
+			ef, err := pfelf.Open(test.elfFile)
+			require.NoError(t, err)
+			defer ef.Close()
+
+			ee := elfExtractor{
+				file:      ef,
+				hooks:     &extractionFilter{},
+				intervals: &sdtypes.IntervalData{},
+			}
+			require.NoError(t, ee.parseGoPclntab())
+
+			g, err := NewGopclntab(ef)
+			require.NoError(t, err)
+			require.NotNil(t, g)
+			defer g.Close()
+
+			for name, expected := range map[libpf.SymbolName]sdtypes.UnwindInfo{
+				"main.leaf":        test.frameless, // Go leaf without locals
+				"runtime.memequal": test.frameless, // NOFRAME assembly
+				"main.main":        sdtypes.UnwindInfoFramePointer,
+			} {
+				sym, err := g.LookupSymbol(name)
+				require.NoError(t, err, name)
+				bb := ee.intervals.Find(uint64(sym.Address))
+				require.NotNil(t, bb, name)
+				require.Len(t, bb.Deltas, 1, name)
+				assert.Equal(t, expected, bb.Deltas[0].Info, name)
+			}
 		})
 	}
 }
